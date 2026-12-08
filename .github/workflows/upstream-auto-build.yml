@@ -334,6 +334,17 @@ jobs:
         if: steps.check.outputs.should_build == 'true'
         run: chmod +x ./gradlew
 
+      # Upstream release tags may reference a miuix SNAPSHOT that is no longer
+      # published to GitHub Packages. Fall back to the published release that
+      # contains all modules used by upstream, without touching icons/app name.
+      - name: Use published miuix release
+        if: steps.check.outputs.should_build == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed -i -E 's/^miuix = ".*"$/miuix = "0.9.5-beta04"/' gradle/libs.versions.toml
+          grep '^miuix = ' gradle/libs.versions.toml
+
       - name: Build Preview and Stable APKs
         if: steps.check.outputs.should_build == 'true'
         run: |
