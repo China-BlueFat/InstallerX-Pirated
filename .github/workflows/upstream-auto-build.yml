@@ -184,7 +184,6 @@ jobs:
             "app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp"
             "app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp"
             "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp"
-            "app/src/main/res/values/ic_launcher_background.xml"
           )
 
           for p in "${CUSTOM_PATHS[@]}"; do
@@ -246,6 +245,20 @@ jobs:
             > "${APP_NAME_PY}"
           python3 "${APP_NAME_PY}"
           rm -f "${APP_NAME_PY}"
+
+          # Upstream may now define ic_launcher_background in colors.xml.
+          # Apply the custom launcher background color in place to avoid a
+          # duplicate resource, instead of copying the standalone file.
+          BG_FILE="app/src/main/res/values/ic_launcher_background.xml"
+          COLORS_XML="app/src/main/res/values/colors.xml"
+          if [[ -f "$BG_FILE" ]] && grep -q 'name="ic_launcher_background"' "$BG_FILE"; then
+            sed -i -E 's|(<color name="ic_launcher_background">)[^<]*(</color>)|\1#FF5722\2|' "$BG_FILE"
+          elif [[ -f "$COLORS_XML" ]] && grep -q 'name="ic_launcher_background"' "$COLORS_XML"; then
+            sed -i -E 's|(<color name="ic_launcher_background">)[^<]*(</color>)|\1#FF5722\2|' "$COLORS_XML"
+          else
+            mkdir -p "$(dirname "$BG_FILE")"
+            printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources>' '    <color name="ic_launcher_background">#FF5722</color>' '</resources>' > "$BG_FILE"
+          fi
 
           echo "${{ steps.check.outputs.up_sha }}" > .upstream-sync-sha
           echo "${{ steps.check.outputs.up_release_id }}" > .upstream-release-id
