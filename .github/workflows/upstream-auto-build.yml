@@ -418,7 +418,8 @@ jobs:
             ${{ steps.prepare_release.outputs.apk_path }}
             ${{ steps.prepare_release.outputs.apk_path_stable }}
           fail_on_unmatched_files: true
-          prerelease: true
+          prerelease: false
+          make_latest: true
 
       - name: Notify WeChat via Server酱 (optional)
         if: steps.check.outputs.should_build == 'true' && success()
