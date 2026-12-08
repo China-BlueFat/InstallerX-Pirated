@@ -299,16 +299,20 @@ jobs:
         run: |
           set -euo pipefail
           sdkmanager --list > /tmp/sdk-list.txt
-          if grep -q "platforms;android-37.0" /tmp/sdk-list.txt; then
+          if grep -q "platforms;android-37.2" /tmp/sdk-list.txt; then
+            PLATFORM_PKG="platforms;android-37.2"
+          elif grep -q "platforms;android-37.1" /tmp/sdk-list.txt; then
+            PLATFORM_PKG="platforms;android-37.1"
+          elif grep -q "platforms;android-37.0" /tmp/sdk-list.txt; then
             PLATFORM_PKG="platforms;android-37.0"
           elif grep -q "platforms;android-37" /tmp/sdk-list.txt; then
             PLATFORM_PKG="platforms;android-37"
           else
-            echo "::error::Neither platforms;android-37.0 nor platforms;android-37 is available in this runner."
+            echo "::error::No platforms;android-37.x package is available in this runner."
             exit 1
           fi
           echo "Using SDK platform package: ${PLATFORM_PKG}"
-          sdkmanager "${PLATFORM_PKG}" "build-tools;36.0.0"
+          sdkmanager "${PLATFORM_PKG}" "build-tools;37.0.0" "build-tools;36.0.0"
 
       - name: Configure GitHub Packages credentials
         if: steps.check.outputs.should_build == 'true'
@@ -357,6 +361,13 @@ jobs:
           set -euo pipefail
           sed -i -E 's/^miuix = ".*"$/miuix = "0.9.5-beta04"/' gradle/libs.versions.toml
           grep '^miuix = ' gradle/libs.versions.toml
+
+          # The published miuix release requires compileSdk 37.2 (minor 2).
+          BUILD_CONFIG="build-plugins/src/main/kotlin/BuildConfig.kt"
+          if [[ -f "$BUILD_CONFIG" ]]; then
+            sed -i -E 's/const val COMPILE_SDK_MINOR = [0-9]+/const val COMPILE_SDK_MINOR = 2/' "$BUILD_CONFIG"
+            grep 'COMPILE_SDK_MINOR' "$BUILD_CONFIG"
+          fi
 
       - name: Build Preview and Stable APKs
         if: steps.check.outputs.should_build == 'true'
