@@ -359,7 +359,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sed -i -E 's/^miuix = ".*"$/miuix = "0.9.5-rc06"/' gradle/libs.versions.toml
+          sed -i -E 's/^miuix = ".*"$/miuix = "0.9.5-rc08"/' gradle/libs.versions.toml
           grep '^miuix = ' gradle/libs.versions.toml
 
           # The published miuix release requires compileSdk 37.2 (minor 2).
